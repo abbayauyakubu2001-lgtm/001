@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazona • Global Online Shopping with Interactive Reviews</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── DESIGN SYSTEM & VARIABLES ── */
+    :root {
+      --nav-dark: #131921;
+      --nav-sub: #232f3e;
+      --amber: #febd69;
+      --amber-hover: #f3a847;
+      --cta-yellow: #ffd814;
+      --cta-yellow-hover: #f7ca00;
+      --cta-orange: #ffa41c;
+      --cta-orange-hover: #fa8900;
+      --teal-link: #007185;
+      --deal-red: #cc0c39;
+      --prime-blue: #00a8e1;
+      --bg-page: #eaeded;
+      --bg-card: #ffffff;
+      --border: #d5d9d9;
+      --text-main: #0f1111;
+      --text-muted: #565959;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 2px 8px rgba(15, 17, 17, 0.08);
+      --shadow-drawer: -8px 0 30px rgba(0, 0, 0, 0.25);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ── PRIMARY HEADER BAR ── */
+    .header-main {
+      background-color: var(--nav-dark);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 120;
+    }
+
+    .header-top {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-box {
+      padding: 6px 9px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #ffffff;
+      transition: border-color 0.12s;
+    }
+
+    .nav-box:hover {
+      border-color: #ffffff;
+    }
+
+    .brand-logo {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .brand-smile {
+      color: var(--amber);
+      font-size: 1.1rem;
+      margin-left: 1px;
+    }
+
+    .deliver-box {
+      display: none;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .nav-line-1 {
+      font-size: 0.72rem;
+      color: #cccccc;
+    }
+
+    .nav-line-2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Search Bar */
+    .search-wrapper {
+      order: 3;
+      width: 100%;
+      display: flex;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .search-wrapper:focus-within {
+      box-shadow: 0 0 0 3px var(--amber-hover);
+    }
+
+    .search-scope {
+      background: #e6e6e6;
+      color: #333333;
+      border: none;
+      border-right: 1px solid #cdcdcd;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      padding: 0 12px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      outline: none;
+      min-width: 0;
+    }
+
+    .search-submit {
+      width: 46px;
+      background: var(--amber);
+      color: var(--nav-dark);
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s;
+    }
+
+    .search-submit:hover {
+      background: var(--amber-hover);
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .account-box {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+
+    .cart-btn {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 6px 10px;
+    }
+
+    .cart-icon-wrap {
+      position: relative;
+      font-size: 1.65rem;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--amber);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    /* ── SUB-HEADER & MEGA-MENU BAR ── */
+    .sub-nav {
+      background: var(--nav-sub);
+      color: #ffffff;
+      position: relative;
+    }
+
+    .sub-nav-inner {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 4px 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .sub-nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sub-link {
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sub-link:hover,
+    .sub-link.active {
+      border-color: #ffffff;
+    }
+
+    /* Desktop Mega-Menu Dropdown */
+    .mega-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      display: none;
+      z-index: 115;
+    }
+
+    .mega-menu.open {
+      display: block;
+    }
+
+    .mega-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .mega-col h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mega-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mega-list button {
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: color 0.12s;
+    }
+
+    .mega-list button:hover {
+      color: var(--deal-red);
+      text-decoration: underline;
+    }
+
+    .mega-promo {
+      background: linear-gradient(135deg, #232f3e, #131921);
+      color: white;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* ── HERO BANNER ── */
+    .hero-banner {
+      max-width: 1500px;
+      margin: 0 auto;
+      background: linear-gradient(120deg, #131921 0%, #232f3e 55%, #37475a 100%);
+      color: #ffffff;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--deal-red);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: 0.92rem;
+      color: #d5d9d9;
+      max-width: 540px;
+    }
+
+    .hero-cta {
+      align-self: flex-start;
+      background: var(--amber);
+      color: var(--nav-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+    }
+
+    .hero-cta:hover {
+      background: var(--amber-hover);
+    }
+
+    /* ── MAIN STOREFRONT WORKSPACE ── */
+    .store-container {
+      max-width: 1500px;
+      margin: 18px auto 60px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    /* Left Filter Sidebar */
+    .filter-sidebar {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      height: fit-content;
+      display: none;
+    }
+
+    .filter-sidebar.mobile-open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      border-radius: 0;
+      overflow-y: auto;
+    }
+
+    .filter-group {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .filter-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      padding: 4px 0;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .filter-option input[type="checkbox"],
+    .filter-option input[type="radio"] {
+      accent-color: var(--teal-link);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .price-slider {
+      width: 100%;
+      accent-color: var(--teal-link);
+      margin-top: 6px;
+    }
+
+    /* Results Toolbar & Product Grid */
+    .results-toolbar {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mobile-filter-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: #f0f2f2;
+    }
+
+    .sort-select {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #f0f2f2;
+      font-size: 0.84rem;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    /* Product Card */
+    .product-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 17, 17, 0.12);
+    }
+
+    .product-img-box {
+      position: relative;
+      height: 200px;
+      background: #f8f9fa;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .product-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-img-box img {
+      transform: scale(1.04);
+    }
+
+    .quick-view-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(19, 25, 33, 0.86);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      opacity: 0.92;
+    }
+
+    .deal-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--deal-red);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px;
+      z-index: 2;
+    }
+
+    .product-category {
+      font-size: 0.74rem;
+      color: var(--teal-link);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .product-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin: 4px 0 6px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-card:hover .product-title {
+      color: var(--teal-link);
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+
+    .stars {
+      color: #ffa41c;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .price-main {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .price-old {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .prime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--prime-blue);
+      margin-bottom: 12px;
+    }
+
+    .btn-add-cart {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--cta-yellow);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: background 0.15s;
+    }
+
+    .btn-add-cart:hover {
+      background: var(--cta-yellow-hover);
+    }
+
+    /* ── QUICK-VIEW PRODUCT DETAIL MODAL ── */
+    .qv-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 17, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .qv-overlay.open {
+      display: grid;
+    }
+
+    .qv-modal {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 960px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-modal);
+      position: relative;
+      animation: modalPop 0.2s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .qv-close-btn {
+      position: sticky;
+      top: 12px;
+      float: right;
+      margin: 12px 12px 0 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f0f2f2;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      z-index: 10;
+      transition: background 0.15s;
+    }
+
+    .qv-close-btn:hover {
+      background: #e3e6e6;
+    }
+
+    .qv-body {
+      padding: 20px 24px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      clear: both;
+    }
+
+    /* Gallery Column */
+    .qv-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qv-main-img-wrap {
+      width: 100%;
+      height: 300px;
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .qv-main-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .qv-thumbs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .qv-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      opacity: 0.7;
+      transition: all 0.15s;
+    }
+
+    .qv-thumb:hover {
+      opacity: 1;
+    }
+
+    .qv-thumb.active {
+      border-color: var(--teal-link);
+      box-shadow: 0 0 0 2px rgba(0, 113, 133, 0.25);
+      opacity: 1;
+    }
+
+    .qv-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Product Details & Buy Box */
+    .qv-info h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .qv-bullets {
+      margin: 14px 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qv-buy-card {
+      background: #f7fafa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .qv-cta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-buy-now {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--cta-orange);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: background 0.15s;
+    }
+
+    .btn-buy-now:hover {
+      background: var(--cta-orange-hover);
+    }
+
+    /* Customer Reviews Section inside Modal */
+    .qv-reviews-section {
+      padding: 20px 24px 28px;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .review-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .reviewer-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #232f3e;
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .verified-tag {
+      color: #c45500;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* Write Review Form Styling */
+    .write-review-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      background: #fcfcfc;
+    }
+
+    .form-input:focus {
+      border-color: var(--teal-link);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 113, 133, 0.15);
+    }
+
+    .star-picker {
+      display: flex;
+      gap: 6px;
+      font-size: 1.35rem;
+      color: #d5d9d9;
+      cursor: pointer;
+    }
+
+    .star-picker .star.active {
+      color: #ffa41c;
+    }
+
+    /* ── SLIDE-OUT SHOPPING CART DRAWER ── */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 250;
+      display: none;
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      z-index: 260;
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    .cart-header {
+      padding: 16px 20px;
+      background: var(--nav-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .free-shipping-bar {
+      padding: 10px 20px;
+      background: #f0f8ff;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: #067d62;
+      font-weight: 600;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      background: #f0f2f2;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .qty-btn:hover {
+      background: #e3e6e6;
+    }
+
+    .cart-footer {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      background: #f7fafa;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      padding: 11px;
+      border-radius: 999px;
+      background: var(--cta-yellow);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+
+    .btn-checkout:hover {
+      background: var(--cta-yellow-hover);
+    }
+
+    /* ── RESPONSIVE BREAKPOINTS ── */
+    @media (min-width: 640px) {
+      .deliver-box,
+      .account-box {
+        display: flex;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-banner {
+        flex-direction: row;
+        align-items: center;
+        padding: 36px 40px;
+      }
+
+      .qv-cta-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .qv-body {
+        grid-template-columns: 1.05fr 1fr;
+        padding-top: 8px;
+      }
+
+      .qv-main-img-wrap {
+        height: 360px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .search-wrapper {
+        order: 0;
+        flex: 1;
+        width: auto;
+      }
+
+      .store-container {
+        grid-template-columns: 245px 1fr;
+      }
+
+      .filter-sidebar {
+        display: block;
+      }
+
+      .mobile-filter-trigger,
+      .mobile-close-filters {
+        display: none !important;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .product-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Primary Header -->
+  <header class="header-main">
+    <div class="header-top">
+      <a href="#" class="nav-box" onclick="resetFilters(event)">
+        <span class="brand-logo">amazona<span class="brand-smile">.ng</span></span>
+      </a>
+
+      <div class="nav-box deliver-box">
+        <span class="nav-line-1">Deliver to</span>
+        <span class="nav-line-2"><i class="fa-solid fa-location-dot" style="color:var(--amber);"></i> Abuja, Nigeria</span>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrapper">
+        <select id="searchCategory" class="search-scope" aria-label="Search department">
+          <option value="All">All</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Computers">Computers</option>
+          <option value="Smart Home">Smart Home</option>
+          <option value="Fashion">Fashion</option>
+        </select>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search Amazona products, brands, and deals...">
+        <button class="search-submit" onclick="applyFilters()" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <button class="nav-box account-box">
+          <span class="nav-line-1">Hello, Sign in</span>
+          <span class="nav-line-2">Account &amp; Lists <i class="fa-solid fa-caret-down" style="font-size:0.7rem;"></i></span>
+        </button>
+
+        <button class="nav-box cart-btn" onclick="openCartDrawer()" aria-label="Open Shopping Cart">
+          <span class="cart-icon-wrap">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="cart-count" id="headerCartCount">0</span>
+          </span>
+          <span class="nav-line-2">Cart</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation & Mega-Menu Bar -->
+    <nav class="sub-nav" id="subNav">
+      <div class="sub-nav-inner">
+        <button class="sub-link" id="megaMenuBtn" onclick="toggleMegaMenu()">
+          <i class="fa-solid fa-bars"></i>
+          <span>All Departments</span>
+        </button>
+        <button class="sub-link" onclick="quickCategory('Electronics')">Electronics</button>
+        <button class="sub-link" onclick="quickCategory('Computers')">Computers &amp; Laptops</button>
+        <button class="sub-link" onclick="quickCategory('Smart Home')">Smart Home</button>
+        <button class="sub-link" onclick="quickCategory('Fashion')">Fashion &amp; Watches</button>
+        <button class="sub-link" onclick="filterDealsOnly()">Today's Deals</button>
+      </div>
+
+      <!-- Expandable Desktop Mega-Menu -->
+      <div class="mega-menu" id="megaMenu">
+        <div class="mega-inner">
+          <div class="mega-col">
+            <h4>Electronics &amp; Audio</h4>
+            <ul class="mega-list">
+              <li><button onclick="quickCategory('Electronics')">Noise-Cancelling Headphones</button></li>
+              <li><button onclick="quickCategory('Electronics')">4K Smart Cameras &amp; Drones</button></li>
+              <li><button onclick="quickCategory('Electronics')">Portable Bluetooth Speakers</button></li>
+              <li><button onclick="quickCategory('Electronics')">Fast GaN Chargers &amp; Power Banks</button></li>
+            </ul>
+          </div>
+
+          <div class="mega-col">
+            <h4>Computers &amp; Workspace</h4>
+            <ul class="mega-list">
+              <li><button onclick="quickCategory('Computers')">Developer Laptops &amp; Ultrabooks</button></li>
+              <li><button onclick="quickCategory('Computers')">Mechanical Keyboards</button></li>
+              <li><button onclick="quickCategory('Computers')">Ultrawide 4K Monitors</button></li>
+              <li><button onclick="quickCategory('Computers')">Ergonomic Desk Accessories</button></li>
+            </ul>
+          </div>
+
+          <div class="mega-col">
+            <h4>Smart Home &amp; Lifestyle</h4>
+            <ul class="mega-list">
+              <li><button onclick="quickCategory('Smart Home')">Smart Displays &amp; Hubs</button></li>
+              <li><button onclick="quickCategory('Smart Home')">Wi-Fi Security Cameras</button></li>
+              <li><button onclick="quickCategory('Fashion')">Minimalist Chronographs</button></li>
+              <li><button onclick="quickCategory('Fashion')">Everyday Tech Backpacks</button></li>
+            </ul>
+          </div>
+
+          <div class="mega-promo">
+            <div>
+              <span style="background:var(--amber); color:var(--nav-dark); font-size:0.7rem; font-weight:800; padding:3px 8px; border-radius:3px;">PRIME EXCLUSIVE</span>
+              <h4 style="border:none; color:white; margin-top:10px; font-size:1.05rem;">Free Same-Day Delivery in Abuja &amp; Lagos</h4>
+              <p style="font-size:0.82rem; color:#d5d9d9;">Save up to 30% on flagship workspace gear this week.</p>
+            </div>
+            <button class="hero-cta" style="margin-top:14px;" onclick="filterDealsOnly(); closeMegaMenu();">Shop Deals</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Promotional Hero Banner -->
+  <section class="hero-banner">
+    <div>
+      <span class="hero-tag">Tech Week Deals</span>
+      <h1 class="hero-title">Upgrade Your Desk &amp; Everyday Carry</h1>
+      <p class="hero-sub">Click any product to view details and submit your own verified customer review with live rating recalculation.</p>
+    </div>
+    <button class="hero-cta" onclick="document.getElementById('storeSection').scrollIntoView({behavior:'smooth'})">
+      Explore Best Sellers
+    </button>
+  </section>
+
+  <!-- Main Storefront Layout -->
+  <div class="store-container" id="storeSection">
+
+    <!-- Left Sidebar: Product Filters -->
+    <aside class="filter-sidebar" id="filterSidebar">
+      <div class="mobile-close-filters" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Filter Products</strong>
+        <button onclick="toggleMobileFilters(false)" style="font-size:1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Department Filter -->
+      <div class="filter-group">
+        <div class="filter-title">Department</div>
+        <label class="filter-option"><input type="radio" name="dept" value="All" checked onchange="applyFilters()"> All Departments</label>
+        <label class="filter-option"><input type="radio" name="dept" value="Electronics" onchange="applyFilters()"> Electronics</label>
+        <label class="filter-option"><input type="radio" name="dept" value="Computers" onchange="applyFilters()"> Computers</label>
+        <label class="filter-option"><input type="radio" name="dept" value="Smart Home" onchange="applyFilters()"> Smart Home</label>
+        <label class="filter-option"><input type="radio" name="dept" value="Fashion" onchange="applyFilters()"> Fashion</label>
+      </div>
+
+      <!-- Max Price Slider -->
+      <div class="filter-group">
+        <div class="filter-title">Max Price: $<span id="priceLimitLabel">1500</span></div>
+        <input type="range" id="priceRange" class="price-slider" min="25" max="1500" step="25" value="1500" oninput="updatePriceLabel(this.value)">
+      </div>
+
+      <!-- Customer Rating Filter -->
+      <div class="filter-group">
+        <div class="filter-title">Customer Review</div>
+        <label class="filter-option"><input type="radio" name="rating" value="0" checked onchange="applyFilters()"> All Ratings</label>
+        <label class="filter-option"><input type="radio" name="rating" value="4.5" onchange="applyFilters()"> 4.5★ &amp; Up</label>
+        <label class="filter-option"><input type="radio" name="rating" value="4" onchange="applyFilters()"> 4.0★ &amp; Up</label>
+      </div>
+
+      <!-- Prime & Deals Checkboxes -->
+      <div class="filter-group">
+        <div class="filter-title">Shipping &amp; Offers</div>
+        <label class="filter-option">
+          <input type="checkbox" id="primeOnlyCheck" onchange="applyFilters()">
+          <span style="color:var(--prime-blue); font-weight:700;"><i class="fa-solid fa-check"></i> Prime Eligible</span>
+        </label>
+        <label class="filter-option">
+          <input type="checkbox" id="dealsOnlyCheck" onchange="applyFilters()">
+          <span>Today's Deals Only</span>
+        </label>
+      </div>
+
+      <button class="btn-add-cart" style="background:#f0f2f2; border:1px solid var(--border);" onclick="resetFilters(event)">
+        Reset All Filters
+      </button>
+    </aside>
+
+    <!-- Right Catalog Column -->
+    <main>
+      <div class="results-toolbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="mobile-filter-trigger" onclick="toggleMobileFilters(true)">
+            <i class="fa-solid fa-sliders"></i> Filters
+          </button>
+          <span style="font-size:0.88rem; color:var(--text-muted);" id="resultsCountText">Showing 8 results</span>
+        </div>
+
+        <select id="sortSelect" class="sort-select" onchange="applyFilters()" aria-label="Sort products">
+          <option value="featured">Sort by: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Avg. Customer Review</option>
+        </select>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </main>
+
+  </div>
+
+  <!-- ── QUICK-VIEW & REVIEW MODAL ── -->
+  <div class="qv-overlay" id="quickViewOverlay" onclick="handleOverlayClick(event)">
+    <div class="qv-modal" role="dialog" aria-modal="true" aria-labelledby="qvModalTitle">
+      <button class="qv-close-btn" onclick="closeQuickView()" aria-label="Close Quick View">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="quickViewContent"></div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE-OUT SHOPPING CART DRAWER ── -->
+  <div class="drawer-overlay" id="cartOverlay" onclick="closeCartDrawer()"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="cart-header">
+      <div style="font-weight:700; font-size:1.05rem;">
+        <i class="fa-solid fa-cart-shopping" style="color:var(--amber); margin-right:8px;"></i>
+        Shopping Cart (<span id="drawerCartCount">0</span>)
+      </div>
+      <button onclick="closeCartDrawer()" style="font-size:1.2rem; color:white;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="free-shipping-bar" id="shippingBanner">
+      <i class="fa-solid fa-circle-check"></i> Your order qualifies for FREE Prime Delivery!
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <div class="cart-footer">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:1.05rem;">
+        <span>Subtotal (<span id="subtotalItemCount">0</span> items):</span>
+        <strong style="font-size:1.25rem;" id="cartSubtotal">$0.00</strong>
+      </div>
+      <button class="btn-checkout" id="checkoutBtn" onclick="handleCheckout()">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <script>
+    // ── PRODUCT CATALOG DATASET WITH GALLERIES, SPECS & REVIEWS ──
+    const products = [
+      {
+        id: 1,
+        title: "Sony WH-1000XM5 Wireless Noise-Cancelling Headphones",
+        brand: "Sony",
+        category: "Electronics",
+        price: 328.00,
+        oldPrice: 399.99,
+        rating: 4.8,
+        reviews: 14290,
+        prime: true,
+        deal: "18% off",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "Industry-leading active noise cancellation powered by 8 microphones and dual processors.",
+          "Up to 30-hour battery life with quick charging (3 min charge = 3 hours playback).",
+          "Ultra-lightweight soft-fit leather earcups for all-day desk and flight comfort."
+        ],
+        customerReviews: [
+          { name: "Chinedu A.", rating: 5, title: "Best ANC headphones for open offices", comment: "Blocks out generator and traffic noise effortlessly. Super comfortable even after 6 hours of coding." },
+          { name: "Sarah K.", rating: 5, title: "Crystal clear call quality", comment: "Multipoint Bluetooth switching between my MacBook and phone works seamlessly." }
+        ]
+      },
+      {
+        id: 2,
+        title: "Keychron Q1 Pro Wireless Custom Mechanical Keyboard (RGB)",
+        brand: "Keychron",
+        category: "Computers",
+        price: 189.00,
+        oldPrice: 219.00,
+        rating: 4.9,
+        reviews: 3180,
+        prime: true,
+        deal: "Limited Deal",
+        image: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "Full CNC-machined 6063 aluminum body with double-gasket acoustic design.",
+          "QMK/VIA programmable keymapping plus dedicated aluminum rotary encoder knob.",
+          "Hot-swappable PCB supports 3-pin and 5-pin mechanical switches without soldering."
+        ],
+        customerReviews: [
+          { name: "Tunde O.", rating: 5, title: "Heavy, solid, and sounds incredible", comment: "The thocky typing feel right out of the box beats keyboards twice its price." },
+          { name: "Maya L.", rating: 5, title: "Mac & Windows toggle switch is clutch", comment: "Swapped the keycaps in 2 minutes and paired over Bluetooth with zero lag." }
+        ]
+      },
+      {
+        id: 3,
+        title: "MacBook Pro 14-inch M4 Space Black Laptop (16GB RAM, 512GB SSD)",
+        brand: "Apple",
+        category: "Computers",
+        price: 1399.00,
+        oldPrice: 1599.00,
+        rating: 4.9,
+        reviews: 5412,
+        prime: true,
+        deal: "$200 off",
+        image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "Liquid Retina XDR display with 1,000 nits sustained brightness and ProMotion 120Hz.",
+          "Up to 22 hours of battery life — work all day without carrying a power brick.",
+          "Three Thunderbolt 4 ports, HDMI, SDXC card slot, and MagSafe 3 charging."
+        ],
+        customerReviews: [
+          { name: "Daniel B.", rating: 5, title: "Compiles Docker containers in seconds", comment: "Silent fans, insane battery life, and the Space Black finish resists fingerprints way better than expected." }
+        ]
+      },
+      {
+        id: 4,
+        title: "Echo Hub 8\" Smart Home Control Panel with Alexa",
+        brand: "Amazona Devices",
+        category: "Smart Home",
+        price: 149.99,
+        oldPrice: 179.99,
+        rating: 4.4,
+        reviews: 1940,
+        prime: true,
+        deal: "17% off",
+        image: "https://images.unsplash.com/photo-1558089687-f282ffcbc126?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1558089687-f282ffcbc126?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1543512214-318c7553f230?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "8-inch touch-enabled smart home dashboard to control lights, locks, cameras, and AC.",
+          "Built-in Zigbee, Thread, Bluetooth, and Matter smart home hub.",
+          "Wall-mountable or sits on a countertop stand with adaptive ambient brightness."
+        ],
+        customerReviews: [
+          { name: "Zainab M.", rating: 4, title: "Clean central dashboard for cameras", comment: "Mounted it in the hallway—viewing live security feeds at a glance is super convenient." }
+        ]
+      },
+      {
+        id: 5,
+        title: "Minimalist Stainless Steel Chronograph Watch - Matte Charcoal",
+        brand: "Nordic Time",
+        category: "Fashion",
+        price: 125.00,
+        oldPrice: null,
+        rating: 4.3,
+        reviews: 874,
+        prime: false,
+        deal: null,
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "Scratch-resistant sapphire-coated mineral glass with Japanese quartz movement.",
+          "5 ATM water resistance suitable for everyday wear and rain.",
+          "Quick-release 20mm brushed stainless steel mesh strap."
+        ],
+        customerReviews: [
+          { name: "Emeka K.", rating: 5, title: "Sleek minimalist aesthetic", comment: "Looks great with both casual tees and formal blazers." }
+        ]
+      },
+      {
+        id: 6,
+        title: "Logitech MX Master 3S Wireless Performance Mouse",
+        brand: "Logitech",
+        category: "Computers",
+        price: 89.99,
+        oldPrice: 99.99,
+        rating: 4.8,
+        reviews: 21540,
+        prime: true,
+        deal: "10% off",
+        image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "MagSpeed electromagnetic scrolling scrolls 1,000 lines per second silently.",
+          "8,000 DPI Darkfield sensor tracks smoothly even on clear glass desks.",
+          "Quiet Click switches reduce click noise by 90% while preserving tactile feedback."
+        ],
+        customerReviews: [
+          { name: "Amara N.", rating: 5, title: "Mandatory mouse for designers & devs", comment: "The horizontal thumb wheel makes timeline scrubbing and wide spreadsheets effortless." }
+        ]
+      },
+      {
+        id: 7,
+        title: "Portable Waterproof Bluetooth Speaker with 24-Hour Battery",
+        brand: "SoundCore",
+        category: "Electronics",
+        price: 79.50,
+        oldPrice: 99.00,
+        rating: 4.6,
+        reviews: 6320,
+        prime: true,
+        deal: "20% off",
+        image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "IP67 waterproof and dustproof casing floats in water.",
+          "Dual passive radiators deliver punchy 360-degree bass.",
+          "USB-C fast charging with built-in power bank output for phones."
+        ],
+        customerReviews: [
+          { name: "Ibrahim S.", rating: 5, title: "Loud and clear outdoors", comment: "Battery genuinely lasts through an entire weekend trip." }
+        ]
+      },
+      {
+        id: 8,
+        title: "Water-Resistant Commuter Laptop Backpack (16-Inch)",
+        brand: "Nomad Gear",
+        category: "Fashion",
+        price: 58.00,
+        oldPrice: 75.00,
+        rating: 4.5,
+        reviews: 4120,
+        prime: true,
+        deal: "23% off",
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",
+        gallery: [
+          "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=800&q=80"
+        ],
+        highlights: [
+          "Padded suspended sleeve protects laptops up to 16 inches from drops.",
+          "Weatherproof 900D ballistic nylon exterior with sealed YKK zippers.",
+          "Hidden anti-theft passport pocket and luggage trolley pass-through strap."
+        ],
+        customerReviews: [
+          { name: "Kemi D.", rating: 5, title: "Fits laptop, charger, camera, and water bottle", comment: "Stands upright on its own and keeps everything dry during rainy commutes." }
+        ]
+      }
+    ];
+
+    // ── CART STATE ──
+    let cart = [
+      { ...products[0], qty: 1 },
+      { ...products[5], qty: 1 }
+    ];
+
+    let currentModalProductId = null;
+    let selectedFormRating = 5;
+
+    // ── RENDER PRODUCTS ──
+    function renderProducts(list) {
+      const grid = document.getElementById("productGrid");
+      document.getElementById("resultsCountText").textContent =
+        `Showing ${list.length} ${list.length === 1 ? 'result' : 'results'}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; background:white; border-radius:10px; padding:48px 20px; text-align:center;">
+            <h3 style="margin-bottom:6px;">No products matched your filters</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Try expanding your price range or resetting department filters.</p>
+            <button class="btn-add-cart" style="max-width:180px;" onclick="resetFilters(event)">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <article class="product-card" onclick="openQuickView(${p.id})">
+          <div>
+            <div class="product-img-box">
+              ${p.deal ? `<span class="deal-pill">${p.deal}</span>` : ''}
+              <img src="${p.image}" alt="${p.title}" loading="lazy">
+              <span class="quick-view-pill"><i class="fa-regular fa-eye"></i> Quick View</span>
+            </div>
+
+            <div class="product-category">${p.category}</div>
+            <h2 class="product-title">${p.title}</h2>
+
+            <div class="rating-row">
+              <span class="stars">${renderStars(p.rating)}</span>
+              <span style="font-weight:700;">${p.rating}</span>
+              <span style="color:var(--teal-link);">(${p.reviews.toLocaleString()})</span>
+            </div>
+
+            <div class="price-row">
+              <span class="price-main">$${p.price.toFixed(2)}</span>
+              ${p.oldPrice ? `<span class="price-old">$${p.oldPrice.toFixed(2)}</span>` : ''}
+            </div>
+
+            ${p.prime
+              ? `<div class="prime-badge"><i class="fa-solid fa-check" style="color:#ffa41c;"></i> prime <span style="color:var(--text-muted); font-weight:400;">FREE Delivery</span></div>`
+              : `<div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px;">Standard Shipping</div>`
+            }
+          </div>
+
+          <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${p.id}, this)">
+            Add to Cart
+          </button>
+        </article>
+      `).join('');
+    }
+
+    function renderStars(rating) {
+      const full = Math.floor(rating);
+      let html = "";
+      for (let i = 0; i < 5; i++) {
+        html += i < full ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+      }
+      return html;
+    }
+
+    // ── QUICK-VIEW & REVIEW MODAL LOGIC ──
+    const quickViewOverlay = document.getElementById("quickViewOverlay");
+    const quickViewContent = document.getElementById("quickViewContent");
+
+    function openQuickView(productId) {
+      currentModalProductId = productId;
+      const p = products.find(item => item.id === productId);
+      if (!p) return;
+
+      selectedFormRating = 5;
+      const galleryImages = p.gallery && p.gallery.length ? p.gallery : [p.image];
+
+      quickViewContent.innerHTML = `
+        <div class="qv-body">
+          <!-- Image Gallery & Thumbnails -->
+          <div class="qv-gallery">
+            <div class="qv-main-img-wrap">
+              <img id="qvMainImage" src="${galleryImages[0]}" alt="${p.title}">
+            </div>
+
+            <div class="qv-thumbs">
+              ${galleryImages.map((imgUrl, idx) => `
+                <button
+                  type="button"
+                  class="qv-thumb ${idx === 0 ? 'active' : ''}"
+                  onclick="switchGalleryImage('${imgUrl}', this)"
+                  aria-label="View product angle ${idx + 1}"
+                >
+                  <img src="${imgUrl}" alt="Thumbnail ${idx + 1}">
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Product Info & Buy Box -->
+          <div class="qv-info">
+            <div style="font-size:0.8rem; color:var(--teal-link); font-weight:700; margin-bottom:4px;">
+              Visit the ${p.brand} Store
+            </div>
+            <h2 id="qvModalTitle">${p.title}</h2>
+
+            <div class="rating-row" style="padding-bottom:10px; border-bottom:1px solid var(--border);">
+              <span style="font-weight:700;" id="modalRatingNum">${p.rating}</span>
+              <span class="stars" id="modalRatingStars">${renderStars(p.rating)}</span>
+              <span style="color:var(--teal-link);" id="modalReviewCount">(${p.reviews.toLocaleString()} global ratings)</span>
+            </div>
+
+            <div style="margin-top:12px;">
+              ${p.deal ? `<span style="background:var(--deal-red); color:white; font-size:0.74rem; font-weight:700; padding:3px 8px; border-radius:3px; margin-right:8px;">${p.deal}</span>` : ''}
+              <span style="font-size:1.75rem; font-weight:800;">$${p.price.toFixed(2)}</span>
+              ${p.oldPrice ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">List Price: <span style="text-decoration:line-through;">$${p.oldPrice.toFixed(2)}</span></div>` : ''}
+            </div>
+
+            <ul class="qv-bullets">
+              ${p.highlights.map(bullet => `<li>${bullet}</li>`).join('')}
+            </ul>
+
+            <div class="qv-buy-card">
+              <div style="color:#007600; font-weight:700; font-size:0.92rem; margin-bottom:4px;">In Stock</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);">
+                ${p.prime ? 'FREE Prime Same-Day Delivery to Abuja when ordered within 4 hrs.' : 'Standard 2-4 day delivery.'}
+              </div>
+
+              <div class="qv-cta-row">
+                <button class="btn-add-cart" onclick="addToCart(${p.id}, this)">
+                  Add to Cart
+                </button>
+                <button class="btn-buy-now" onclick="buyNow(${p.id})">
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Reviews Section -->
+        <div class="qv-reviews-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="font-size:1.05rem; font-weight:700;">Customer Reviews</h3>
+            <span style="font-size:0.82rem; color:var(--text-muted);" id="modalReviewHeaderCount">${p.customerReviews.length} reviews loaded</span>
+          </div>
+
+          <div id="reviewsListContainer">
+            ${renderReviewsList(p.customerReviews)}
+          </div>
+
+          <!-- Write a Review Form -->
+          <div class="write-review-box">
+            <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:12px;">Create Review</h4>
+            <form onsubmit="submitNewReview(event, ${p.id})">
+              <div class="form-group">
+                <label>Overall Rating</label>
+                <div class="star-picker" id="starPicker">
+                  <span class="star active" onclick="setFormRating(1)"><i class="fa-solid fa-star"></i></span>
+                  <span class="star active" onclick="setFormRating(2)"><i class="fa-solid fa-star"></i></span>
+                  <span class="star active" onclick="setFormRating(3)"><i class="fa-solid fa-star"></i></span>
+                  <span class="star active" onclick="setFormRating(4)"><i class="fa-solid fa-star"></i></span>
+                  <span class="star active" onclick="setFormRating(5)"><i class="fa-solid fa-star"></i></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="reviewAuthorInput">Your Name</label>
+                <input type="text" id="reviewAuthorInput" class="form-input" placeholder="e.g. Alex Johnson" required>
+              </div>
+
+              <div class="form-group">
+                <label for="reviewTitleInput">Headline</label>
+                <input type="text" id="reviewTitleInput" class="form-input" placeholder="What's most important to know?" required>
+              </div>
+
+              <div class="form-group">
+                <label for="reviewCommentInput">Add a written review</label>
+                <textarea id="reviewCommentInput" class="form-input" rows="3" placeholder="What did you like or dislike? What did you use this product for?" required></textarea>
+              </div>
+
+              <button type="submit" class="btn-add-cart" style="background:var(--amber); max-width:200px;">
+                Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      quickViewOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderReviewsList(reviews) {
+      if (!reviews || reviews.length === 0) {
+        return `<p style="color:var(--text-muted); font-size:0.86rem; margin-bottom:14px;">No reviews yet. Be the first to write one!</p>`;
+      }
+      return reviews.map(rev => `
+        <div class="review-card">
+          <div class="review-header">
+            <span class="reviewer-avatar">${rev.name[0].toUpperCase()}</span>
+            <strong>${escapeHtml(rev.name)}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <span class="stars" style="font-size:0.78rem;">${renderStars(rev.rating)}</span>
+            <strong style="font-size:0.88rem;">${escapeHtml(rev.title)}</strong>
+          </div>
+          <div class="verified-tag" style="margin-bottom:6px;">Verified Purchase</div>
+          <p style="font-size:0.86rem; color:var(--text-main); line-height:1.45;">${escapeHtml(rev.comment)}</p>
+        </div>
+      `).join('');
+    }
+
+    function switchGalleryImage(imgUrl, thumbBtn) {
+      document.getElementById("qvMainImage").src = imgUrl;
+      document.querySelectorAll(".qv-thumb").forEach(btn => btn.classList.remove("active"));
+      thumbBtn.classList.add("active");
+    }
+
+    function closeQuickView() {
+      quickViewOverlay.classList.remove("open");
+      document.body.style.overflow = "";
+      currentModalProductId = null;
+    }
+
+    function handleOverlayClick(e) {
+      if (e.target === quickViewOverlay) {
+        closeQuickView();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && quickViewOverlay.classList.contains("open")) {
+        closeQuickView();
+      }
+    });
+
+    // ── REVIEW SUBMISSION & RATING RECALCULATION ──
+    function setFormRating(starCount) {
+      selectedFormRating = starCount;
+      const stars = document.querySelectorAll("#starPicker .star");
+      stars.forEach((s, idx) => {
+        if (idx < starCount) {
+          s.classList.add("active");
+        } else {
+          s.classList.remove("active");
+        }
+      });
+    }
+
+    function submitNewReview(event, productId) {
+      event.preventDefault();
+      const author = document.getElementById("reviewAuthorInput").value.trim();
+      const title = document.getElementById("reviewTitleInput").value.trim();
+      const comment = document.getElementById("reviewCommentInput").value.trim();
+
+      if (!author || !title || !comment) return;
+
+      const p = products.find(item => item.id === productId);
+      if (!p) return;
+
+      // Add review to product array
+      const newReview = {
+        name: author,
+        rating: selectedFormRating,
+        title: title,
+        comment: comment
+      };
+      p.customerReviews.unshift(newReview);
+      p.reviews += 1;
+
+      // Recalculate average rating
+      const totalScore = p.customerReviews.reduce((sum, r) => sum + r.rating, 0);
+      p.rating = parseFloat((totalScore / p.customerReviews.length).toFixed(1));
+
+      // Re-render reviews container & rating in modal
+      document.getElementById("reviewsListContainer").innerHTML = renderReviewsList(p.customerReviews);
+      document.getElementById("modalRatingNum").textContent = p.rating;
+      document.getElementById("modalRatingStars").innerHTML = renderStars(p.rating);
+      document.getElementById("modalReviewCount").textContent = `(${p.reviews.toLocaleString()} global ratings)`;
+      document.getElementById("modalReviewHeaderCount").textContent = `${p.customerReviews.length} reviews loaded`;
+
+      // Reset form
+      event.target.reset();
+      setFormRating(5);
+
+      // Also update background storefront grid so ratings reflect everywhere
+      applyFilters();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function buyNow(productId) {
+      addToCart(productId);
+      closeQuickView();
+      openCartDrawer();
+    }
+
+    // ── FILTERING & SORTING ENGINE ──
+    function updatePriceLabel(val) {
+      document.getElementById("priceLimitLabel").textContent = val;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const searchScope = document.getElementById("searchCategory").value;
+      const radioDept = document.querySelector('input[name="dept"]:checked').value;
+      const activeDept = radioDept !== "All" ? radioDept : searchScope;
+
+      const maxPrice = parseFloat(document.getElementById("priceRange").value);
+      const minRating = parseFloat(document.querySelector('input[name="rating"]:checked').value);
+      const primeOnly = document.getElementById("primeOnlyCheck").checked;
+      const dealsOnly = document.getElementById("dealsOnlyCheck").checked;
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let filtered = products.filter(p => {
+        if (activeDept !== "All" && p.category !== activeDept) return false;
+        if (p.price > maxPrice) return false;
+        if (p.rating < minRating) return false;
+        if (primeOnly && !p.prime) return false;
+        if (dealsOnly && !p.deal) return false;
+        if (query && !p.title.toLowerCase().includes(query) && !p.category.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (sortBy === "price-asc") filtered.sort((a, b) => a.price - b.price);
+      if (sortBy === "price-desc") filtered.sort((a, b) => b.price - a.price);
+      if (sortBy === "rating") filtered.sort((a, b) => b.rating - a.rating);
+
+      renderProducts(filtered);
+    }
+
+    function quickCategory(cat) {
+      document.getElementById("searchCategory").value = cat;
+      const radio = document.querySelector(`input[name="dept"][value="${cat}"]`);
+      if (radio) radio.checked = true;
+      closeMegaMenu();
+      applyFilters();
+    }
+
+    function filterDealsOnly() {
+      document.getElementById("dealsOnlyCheck").checked = true;
+      applyFilters();
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      document.getElementById("searchCategory").value = "All";
+      document.getElementById("searchInput").value = "";
+      document.querySelector('input[name="dept"][value="All"]').checked = true;
+      document.querySelector('input[name="rating"][value="0"]').checked = true;
+      document.getElementById("priceRange").value = 1500;
+      document.getElementById("priceLimitLabel").textContent = "1500";
+      document.getElementById("primeOnlyCheck").checked = false;
+      document.getElementById("dealsOnlyCheck").checked = false;
+      document.getElementById("sortSelect").value = "featured";
+      applyFilters();
+    }
+
+    // ── MEGA-MENU & MOBILE FILTER DRAWER ──
+    const megaMenu = document.getElementById("megaMenu");
+    const megaMenuBtn = document.getElementById("megaMenuBtn");
+
+    function toggleMegaMenu() {
+      const isOpen = megaMenu.classList.toggle("open");
+      megaMenuBtn.classList.toggle("active", isOpen);
+    }
+
+    function closeMegaMenu() {
+      megaMenu.classList.remove("open");
+      megaMenuBtn.classList.remove("active");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("subNav").contains(e.target)) {
+        closeMegaMenu();
+      }
+    });
+
+    function toggleMobileFilters(open) {
+      document.getElementById("filterSidebar").classList.toggle("mobile-open", open);
+    }
+
+    // ── SHOPPING CART DRAWER LOGIC ──
+    function addToCart(productId, btnEl) {
+      const product = products.find(p => p.id === productId);
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCartUI();
+
+      if (btnEl) {
+        const originalText = btnEl.textContent;
+        btnEl.textContent = "✓ Added to Cart";
+        btnEl.style.background = "#10b981";
+        btnEl.style.color = "white";
+        setTimeout(() => {
+          btnEl.textContent = originalText;
+          btnEl.style.background = "";
+          btnEl.style.color = "";
+        }, 900);
+      }
+    }
+
+    function changeCartQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== productId);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      document.getElementById("headerCartCount").textContent = totalItems;
+      document.getElementById("drawerCartCount").textContent = totalItems;
+      document.getElementById("subtotalItemCount").textContent = totalItems;
+      document.getElementById("cartSubtotal").textContent = `$${subtotal.toFixed(2)}`;
+
+      const container = document.getElementById("cartItemsContainer");
+      const checkoutBtn = document.getElementById("checkoutBtn");
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:48px 16px; color:var(--text-muted);">
+            <i class="fa-solid fa-cart-arrow-down" style="font-size:2.4rem; margin-bottom:10px; opacity:0.4;"></i>
+            <p style="font-weight:700; color:var(--text-main);">Your Amazona Cart is empty</p>
+            <p style="font-size:0.84rem; margin-top:4px;">Browse our deals and add items to get started.</p>
+          </div>
+        `;
+        checkoutBtn.disabled = true;
+        checkoutBtn.style.opacity = "0.5";
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      checkoutBtn.style.opacity = "1";
+
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <img src="${item.image}" alt="${item.title}">
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.88rem; font-weight:600; line-height:1.3;">${item.title}</div>
+            <div style="font-weight:800; font-size:1rem; margin-top:4px;">$${(item.price * item.qty).toFixed(2)}</div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeCartQty(${item.id}, -1)">-</button>
+              <span style="padding:0 10px; font-size:0.84rem; font-weight:700;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeCartQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCartDrawer() {
+      document.getElementById("cartOverlay").classList.add("open");
+      document.getElementById("cartDrawer").classList.add("open");
+    }
+
+    function closeCartDrawer() {
+      document.getElementById("cartOverlay").classList.remove("open");
+      document.getElementById("cartDrawer").classList.remove("open");
+    }
+
+    function handleCheckout() {
+      alert("Order confirmed! Thank you for shopping with Amazona.");
+      cart = [];
+      updateCartUI();
+      closeCartDrawer();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", applyFilters);
+
+    // Initialize Storefront
+    applyFilters();
+    updateCartUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseScore • Live Sports Scores & Match Center</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── DESIGN SYSTEM & VARIABLES ── */
+    :root {
+      --bg-app: #0b0e14;
+      --bg-surface: #131822;
+      --bg-card: #19202e;
+      --bg-hover: #212a3d;
+      --border: #263042;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #ff6b00;
+      --accent-hover: #e66000;
+      --live-green: #10b981;
+      --live-bg: rgba(16, 185, 129, 0.14);
+      --gold: #f59e0b;
+      --red-card: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ── TOP HEADER ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(19, 24, 34, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .sport-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .sport-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sport-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .sport-tab:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .sport-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      display: none;
+      align-items: center;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 14px;
+      height: 38px;
+      width: 220px;
+    }
+
+    .search-box i {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-right: 8px;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .live-sim-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--live-bg);
+      color: var(--live-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live-green);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* ── 3-COLUMN WORKSPACE ── */
+    .workspace {
+      max-width: 1440px;
+      margin: 20px auto 60px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    /* Left Sidebar: Competitions */
+    .sidebar-leagues {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      height: fit-content;
+      position: sticky;
+      top: 82px;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-left: 8px;
+    }
+
+    .league-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      margin-bottom: 4px;
+    }
+
+    .league-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .league-btn.active {
+      background: rgba(255, 107, 0, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .league-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Center Column: Filter Bar & Scoreboards */
+    .scoreboard-column {
+      min-width: 0;
+    }
+
+    .filter-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-filters {
+      display: flex;
+      gap: 6px;
+    }
+
+    .status-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+
+    .status-chip.active {
+      background: var(--text-main);
+      color: var(--bg-app);
+      border-color: var(--text-main);
+    }
+
+    .date-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .date-pill {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+    }
+
+    .date-pill.active {
+      color: var(--accent);
+      background: rgba(255, 107, 0, 0.12);
+    }
+
+    /* Mobile Search Bar */
+    .mobile-search {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .mobile-search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    /* Competition Group Card */
+    .league-group {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .league-header {
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .league-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .league-flag {
+      font-size: 1.2rem;
+    }
+
+    .league-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .league-country {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Match Row */
+    .match-row {
+      display: grid;
+      grid-template-columns: 64px 1fr auto 36px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .match-row:last-child {
+      border-bottom: none;
+    }
+
+    .match-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .match-row.goal-flash {
+      animation: goalHighlight 1.8s ease;
+    }
+
+    @keyframes goalHighlight {
+      0% { background: rgba(16, 185, 129, 0.35); }
+      100% { background: transparent; }
+    }
+
+    .match-time {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .match-time.is-live {
+      color: var(--live-green);
+    }
+
+    .teams-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .team-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .team-line.winner {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .team-crest {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .team-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scores-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scores-stack.is-live {
+      color: var(--live-green);
+    }
+
+    .fav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .fav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .fav-btn.starred {
+      color: var(--gold);
+    }
+
+    /* ── RIGHT SIDEBAR: STANDINGS WIDGET ── */
+    .sidebar-standings {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      height: fit-content;
+      position: sticky;
+      top: 82px;
+    }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+
+    .standings-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .standings-table td {
+      padding: 9px 4px;
+      border-bottom: 1px solid rgba(38, 48, 66, 0.5);
+    }
+
+    .rank-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--live-green);
+    }
+
+    /* ── MATCH CENTER DETAIL MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: grid;
+    }
+
+    .match-modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-top {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .scoreboard-hero {
+      padding: 24px 18px;
+      background: linear-gradient(180deg, #1d2536 0%, var(--bg-surface) 100%);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .hero-team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-crest {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: white;
+    }
+
+    .hero-score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+    }
+
+    .modal-tab {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .modal-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .modal-body {
+      padding: 18px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(38, 48, 66, 0.4);
+    }
+
+    .stat-bar-row {
+      margin-bottom: 14px;
+    }
+
+    .stat-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stat-track {
+      height: 6px;
+      background: var(--bg-app);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .stat-fill-home {
+      background: var(--accent);
+      height: 100%;
+    }
+
+    .stat-fill-away {
+      background: #3b82f6;
+      height: 100%;
+    }
+
+    /* ── RESPONSIVE BREAKPOINTS ── */
+    @media (min-width: 768px) {
+      .search-box {
+        display: flex;
+      }
+
+      .mobile-search {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-columns: 230px 1fr;
+      }
+
+      .sidebar-leagues {
+        display: block;
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .workspace {
+        grid-template-columns: 240px 1fr 310px;
+      }
+
+      .sidebar-standings {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-badge"><i class="fa-solid fa-bolt"></i></span>
+        <span>PulseScore</span>
+      </a>
+
+      <nav class="sport-tabs" id="sportTabs">
+        <button class="sport-tab active" data-sport="all"><i class="fa-solid fa-fire"></i> All Sports</button>
+        <button class="sport-tab" data-sport="Football"><i class="fa-regular fa-futbol"></i> Football</button>
+        <button class="sport-tab" data-sport="Basketball"><i class="fa-solid fa-basketball"></i> Basketball</button>
+        <button class="sport-tab" data-sport="Tennis"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Tennis</button>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="desktopSearch" placeholder="Search teams or leagues...">
+        </div>
+        <div class="live-sim-pill" title="Real-time match clock active">
+          <span class="pulse-dot"></span>
+          <span>LIVE FEED</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <div class="workspace">
+
+    <!-- Left Sidebar: Competitions -->
+    <aside class="sidebar-leagues">
+      <div class="sidebar-title">Competitions</div>
+      <div id="leagueMenu"></div>
+    </aside>
+
+    <!-- Center Column: Match Scoreboards -->
+    <main class="scoreboard-column">
+
+      <!-- Mobile Search -->
+      <div class="mobile-search">
+        <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);"></i>
+        <input type="text" id="mobileSearch" placeholder="Search teams or competitions...">
+      </div>
+
+      <!-- Status & Date Filter Strip -->
+      <div class="filter-strip">
+        <div class="status-filters" id="statusFilters">
+          <button class="status-chip active" data-status="all">All</button>
+          <button class="status-chip" data-status="LIVE">Live (<span id="liveCount">0</span>)</button>
+          <button class="status-chip" data-status="FT">Finished</button>
+          <button class="status-chip" data-status="UPCOMING">Scheduled</button>
+          <button class="status-chip" data-status="FAV"><i class="fa-solid fa-star" style="color:var(--gold);"></i></button>
+        </div>
+
+        <div class="date-strip">
+          <button class="date-pill">THU 12</button>
+          <button class="date-pill active">TODAY</button>
+          <button class="date-pill">SAT 14</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard Cards Container -->
+      <div id="matchesContainer"></div>
+    </main>
+
+    <!-- Right Sidebar: Live League Standings -->
+    <aside class="sidebar-standings">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="sidebar-title" style="margin:0; padding:0;">Premier League Table</span>
+        <span style="font-size:0.75rem; color:var(--accent); font-weight:700;">2026/27</span>
+      </div>
+
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Team</th>
+            <th>P</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="rank-badge">1</span></td>
+            <td style="font-weight:600;">Arsenal</td>
+            <td>11</td>
+            <td>+18</td>
+            <td style="font-weight:800;">28</td>
+          </tr>
+          <tr>
+            <td><span class="rank-badge">2</span></td>
+            <td style="font-weight:600;">Liverpool</td>
+            <td>11</td>
+            <td>+15</td>
+            <td style="font-weight:800;">26</td>
+          </tr>
+          <tr>
+            <td><span class="rank-badge">3</span></td>
+            <td style="font-weight:600;">Man City</td>
+            <td>11</td>
+            <td>+14</td>
+            <td style="font-weight:800;">25</td>
+          </tr>
+          <tr>
+            <td><span class="rank-badge">4</span></td>
+            <td style="font-weight:600;">Chelsea</td>
+            <td>11</td>
+            <td>+9</td>
+            <td style="font-weight:800;">21</td>
+          </tr>
+          <tr>
+            <td style="padding-left:6px; color:var(--text-muted);">5</td>
+            <td style="font-weight:600;">Aston Villa</td>
+            <td>11</td>
+            <td>+5</td>
+            <td style="font-weight:800;">19</td>
+          </tr>
+        </tbody>
+      </table>
+    </aside>
+
+  </div>
+
+  <!-- Match Center Modal -->
+  <div class="modal-overlay" id="matchModal">
+    <div class="match-modal">
+      <div class="modal-top">
+        <span id="modalLeagueLabel">Competition</span>
+        <button id="closeModalBtn" style="font-size:1.1rem;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="scoreboard-hero" id="modalHero"></div>
+
+      <div class="modal-tabs" id="modalTabs">
+        <button class="modal-tab active" data-mtab="events">Match Events</button>
+        <button class="modal-tab" data-mtab="stats">Match Stats</button>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ── LIVE MATCH DATASET ──
+    let matches = [
+      {
+        id: 1,
+        sport: "Football",
+        league: "Premier League",
+        country: "England",
+        flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+        status: "LIVE",
+        minute: 68,
+        home: { name: "Arsenal", short: "ARS", color: "#ef0107", score: 2 },
+        away: { name: "Liverpool", short: "LIV", color: "#c8102e", score: 1 },
+        favorite: true,
+        events: [
+          { min: "14'", team: "home", player: "B. Saka", type: "goal" },
+          { min: "39'", team: "away", player: "M. Salah", type: "goal" },
+          { min: "61'", team: "home", player: "M. Ødegaard", type: "goal" }
+        ],
+        stats: { possession: [54, 46], shots: [14, 11], onTarget: [6, 4] }
+      },
+      {
+        id: 2,
+        sport: "Football",
+        league: "Premier League",
+        country: "England",
+        flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+        status: "FT",
+        minute: "FT",
+        home: { name: "Manchester City", short: "MCI", color: "#6cabdd", score: 3 },
+        away: { name: "Chelsea", short: "CHE", color: "#034694", score: 1 },
+        favorite: false,
+        events: [
+          { min: "22'", team: "home", player: "E. Haaland", type: "goal" },
+          { min: "45'", team: "away", player: "C. Palmer", type: "goal" },
+          { min: "74'", team: "home", player: "P. Foden", type: "goal" },
+          { min: "88'", team: "home", player: "E. Haaland", type: "goal" }
+        ],
+        stats: { possession: [63, 37], shots: [19, 8], onTarget: [8, 3] }
+      },
+      {
+        id: 3,
+        sport: "Football",
+        league: "LaLiga",
+        country: "Spain",
+        flag: "🇪🇸",
+        status: "LIVE",
+        minute: 42,
+        home: { name: "Real Madrid", short: "RMA", color: "#3b82f6", score: 1 },
+        away: { name: "FC Barcelona", short: "BAR", color: "#a50044", score: 1 },
+        favorite: true,
+        events: [
+          { min: "19'", team: "away", player: "L. Yamal", type: "goal" },
+          { min: "35'", team: "home", player: "Vinícius Jr", type: "goal" }
+        ],
+        stats: { possession: [48, 52], shots: [9, 10], onTarget: [4, 5] }
+      },
+      {
+        id: 4,
+        sport: "Football",
+        league: "NPFL",
+        country: "Nigeria",
+        flag: "🇳🇬",
+        status: "UPCOMING",
+        minute: "20:00",
+        home: { name: "Enyimba FC", short: "ENY", color: "#2563eb", score: "-" },
+        away: { name: "Remo Stars", short: "REM", color: "#ea580c", score: "-" },
+        favorite: false,
+        events: [],
+        stats: { possession: [50, 50], shots: [0, 0], onTarget: [0, 0] }
+      },
+      {
+        id: 5,
+        sport: "Basketball",
+        league: "NBA",
+        country: "USA",
+        flag: "🇺🇸",
+        status: "LIVE",
+        minute: "Q3 04:18",
+        home: { name: "Boston Celtics", short: "BOS", color: "#007a33", score: 88 },
+        away: { name: "LA Lakers", short: "LAL", color: "#552583", score: 84 },
+        favorite: false,
+        events: [
+          { min: "Q1", team: "home", player: "J. Tatum (14 pts)", type: "goal" },
+          { min: "Q2", team: "away", player: "L. James (16 pts)", type: "goal" }
+        ],
+        stats: { possession: [52, 48], shots: [64, 61], onTarget: [34, 31] }
+      },
+      {
+        id: 6,
+        sport: "Tennis",
+        league: "ATP Finals",
+        country: "Turin",
+        flag: "🎾",
+        status: "LIVE",
+        minute: "Set 2",
+        home: { name: "J. Sinner", short: "SIN", color: "#f97316", score: 1 },
+        away: { name: "C. Alcaraz", short: "ALC", color: "#eab308", score: 0 },
+        favorite: false,
+        events: [
+          { min: "Set 1", team: "home", player: "6 - 4", type: "goal" }
+        ],
+        stats: { possession: [55, 45], shots: [12, 9], onTarget: [8, 6] }
+      }
+    ];
+
+    // ── STATE ──
+    let state = {
+      sport: "all",
+      league: "all",
+      status: "all",
+      search: "",
+      activeMatchId: null,
+      modalTab: "events",
+      flashedIds: new Set()
+    };
+
+    // ── RENDER LEAGUES SIDEBAR ──
+    function renderLeagueMenu() {
+      const uniqueLeagues = ["all", ...new Set(matches.map(m => m.league))];
+      const menu = document.getElementById("leagueMenu");
+
+      menu.innerHTML = uniqueLeagues.map(league => {
+        const count = league === "all"
+          ? matches.length
+          : matches.filter(m => m.league === league).length;
+        const label = league === "all" ? "All Competitions" : league;
+        return `
+          <button class="league-btn ${state.league === league ? 'active' : ''}" onclick="selectLeague('${league}')">
+            <span class="league-left">
+              <i class="fa-solid fa-trophy" style="font-size:0.8rem;"></i>
+              <span>${label}</span>
+            </span>
+            <span style="font-size:0.75rem; opacity:0.7;">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLeague(league) {
+      state.league = league;
+      renderLeagueMenu();
+      renderMatches();
+    }
+
+    // ── RENDER SCOREBOARDS ──
+    function renderMatches() {
+      const liveTotal = matches.filter(m => m.status === "LIVE").length;
+      document.getElementById("liveCount").textContent = liveTotal;
+
+      const filtered = matches.filter(m => {
+        if (state.sport !== "all" && m.sport !== state.sport) return false;
+        if (state.league !== "all" && m.league !== state.league) return false;
+        if (state.status === "FAV" && !m.favorite) return false;
+        if (state.status !== "all" && state.status !== "FAV" && m.status !== state.status) return false;
+        if (state.search) {
+          const q = state.search.toLowerCase();
+          return m.home.name.toLowerCase().includes(q) ||
+                 m.away.name.toLowerCase().includes(q) ||
+                 m.league.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const container = document.getElementById("matchesContainer");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="league-group" style="padding: 48px 20px; text-align:center; color:var(--text-muted);">
+            <p style="font-weight:700; color:var(--text-main); margin-bottom:6px;">No matches found</p>
+            <p style="font-size:0.85rem;">Try switching sport categories or resetting filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group matches by competition
+      const grouped = filtered.reduce((acc, match) => {
+        if (!acc[match.league]) acc[match.league] = [];
+        acc[match.league].push(match);
+        return acc;
+      }, {});
+
+      container.innerHTML = Object.entries(grouped).map(([leagueName, groupMatches]) => {
+        const first = groupMatches[0];
+        return `
+          <section class="league-group">
+            <div class="league-header">
+              <div class="league-title-wrap">
+                <span class="league-flag">${first.flag}</span>
+                <div>
+                  <div class="league-name">${leagueName}</div>
+                  <div class="league-country">${first.country}</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right" style="font-size:0.75rem; color:var(--text-muted);"></i>
+            </div>
+
+            ${groupMatches.map(m => {
+              const isLive = m.status === "LIVE";
+              const timeDisplay = typeof m.minute === "number" ? `${m.minute}'` : m.minute;
+              const homeWin = typeof m.home.score === "number" && m.home.score > m.away.score;
+              const awayWin = typeof m.away.score === "number" && m.away.score > m.home.score;
+
+              return `
+                <div class="match-row ${state.flashedIds.has(m.id) ? 'goal-flash' : ''}" onclick="openMatchModal(${m.id})">
+                  <div class="match-time ${isLive ? 'is-live' : ''}">
+                    <span>${timeDisplay}</span>
+                    ${isLive ? '<span style="font-size:0.65rem; opacity:0.8;">LIVE</span>' : ''}
+                  </div>
+
+                  <div class="teams-stack">
+                    <div class="team-line ${homeWin ? 'winner' : ''}">
+                      <span class="team-crest" style="background:${m.home.color};">${m.home.short[0]}</span>
+                      <span class="team-name">${m.home.name}</span>
+                    </div>
+                    <div class="team-line ${awayWin ? 'winner' : ''}">
+                      <span class="team-crest" style="background:${m.away.color};">${m.away.short[0]}</span>
+                      <span class="team-name">${m.away.name}</span>
+                    </div>
+                  </div>
+
+                  <div class="scores-stack ${isLive ? 'is-live' : ''}">
+                    <span>${m.home.score}</span>
+                    <span>${m.away.score}</span>
+                  </div>
+
+                  <button class="fav-btn ${m.favorite ? 'starred' : ''}" onclick="toggleFav(event, ${m.id})" aria-label="Favorite match">
+                    <i class="${m.favorite ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </section>
+        `;
+      }).join('');
+    }
+
+    function toggleFav(event, id) {
+      event.stopPropagation();
+      const match = matches.find(m => m.id === id);
+      match.favorite = !match.favorite;
+      renderMatches();
+    }
+
+    // ── MATCH DETAIL MODAL ──
+    const matchModal = document.getElementById("matchModal");
+
+    function openMatchModal(id) {
+      state.activeMatchId = id;
+      state.modalTab = "events";
+      document.querySelectorAll(".modal-tab").forEach(t => t.classList.toggle("active", t.dataset.mtab === "events"));
+      renderMatchModal();
+      matchModal.classList.add("open");
+    }
+
+    function renderMatchModal() {
+      const m = matches.find(item => item.id === state.activeMatchId);
+      if (!m) return;
+
+      document.getElementById("modalLeagueLabel").textContent = `${m.flag} ${m.league} • ${m.country}`;
+      const timeLabel = typeof m.minute === "number" ? `${m.minute}' LIVE` : m.minute;
+
+      document.getElementById("modalHero").innerHTML = `
+        <div class="hero-team">
+          <div class="hero-crest" style="background:${m.home.color};">${m.home.short}</div>
+          <div style="font-weight:700; font-size:0.95rem;">${m.home.name}</div>
+        </div>
+        <div>
+          <div class="hero-score">${m.home.score} - ${m.away.score}</div>
+          <div style="font-size:0.78rem; font-weight:700; color:${m.status === 'LIVE' ? 'var(--live-green)' : 'var(--text-muted)'}; margin-top:4px;">
+            ${timeLabel}
+          </div>
+        </div>
+        <div class="hero-team">
+          <div class="hero-crest" style="background:${m.away.color};">${m.away.short}</div>
+          <div style="font-weight:700; font-size:0.95rem;">${m.away.name}</div>
+        </div>
+      `;
+
+      const body = document.getElementById("modalBody");
+      if (state.modalTab === "events") {
+        if (m.events.length === 0) {
+          body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px 0;">Match has not kicked off yet.</p>`;
+          return;
+        }
+        body.innerHTML = m.events.map(ev => `
+          <div class="event-row">
+            <span style="font-weight:700; color:var(--live-green); width:46px;">${ev.min}</span>
+            <span style="flex:1; text-align:${ev.team === 'home' ? 'left' : 'right'}; font-weight:600;">
+              ${ev.team === 'home' ? `⚽ ${ev.player}` : `${ev.player} ⚽`}
+            </span>
+          </div>
+        `).join('');
+      } else {
+        const s = m.stats;
+        body.innerHTML = `
+          ${renderStatRow("Ball Possession (%)", s.possession[0], s.possession[1])}
+          ${renderStatRow("Total Shots", s.shots[0], s.shots[1])}
+          ${renderStatRow("Shots on Target", s.onTarget[0], s.onTarget[1])}
+        `;
+      }
+    }
+
+    function renderStatRow(label, homeVal, awayVal) {
+      const total = (homeVal + awayVal) || 1;
+      const homePct = Math.round((homeVal / total) * 100);
+      const awayPct = 100 - homePct;
+      return `
+        <div class="stat-bar-row">
+          <div class="stat-labels">
+            <span>${homeVal}</span>
+            <span style="color:var(--text-muted);">${label}</span>
+            <span>${awayVal}</span>
+          </div>
+          <div class="stat-track">
+            <div class="stat-fill-home" style="width:${homePct}%;"></div>
+            <div class="stat-fill-away" style="width:${awayPct}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => matchModal.classList.remove("open"));
+    matchModal.addEventListener("click", (e) => {
+      if (e.target === matchModal) matchModal.classList.remove("open");
+    });
+
+    document.getElementById("modalTabs").addEventListener("click", (e) => {
+      if (e.target.classList.contains("modal-tab")) {
+        document.querySelectorAll(".modal-tab").forEach(t => t.classList.remove("active"));
+        e.target.classList.add("active");
+        state.modalTab = e.target.dataset.mtab;
+        renderMatchModal();
+      }
+    });
+
+    // ── FILTER & SEARCH LISTENERS ──
+    document.getElementById("sportTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sport-tab");
+      if (!btn) return;
+      document.querySelectorAll(".sport-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      state.sport = btn.dataset.sport;
+      state.league = "all";
+      renderLeagueMenu();
+      renderMatches();
+    });
+
+    document.getElementById("statusFilters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".status-chip");
+      if (!chip) return;
+      document.querySelectorAll(".status-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.status = chip.dataset.status;
+      renderMatches();
+    });
+
+    function handleSearch(val) {
+      state.search = val;
+      renderMatches();
+    }
+
+    document.getElementById("desktopSearch").addEventListener("input", (e) => handleSearch(e.target.value));
+    document.getElementById("mobileSearch").addEventListener("input", (e) => handleSearch(e.target.value));
+
+    // ── REAL-TIME LIVE MATCH CLOCK & SCORE SIMULATION ──
+    setInterval(() => {
+      matches.forEach(m => {
+        if (m.status === "LIVE" && typeof m.minute === "number") {
+          if (m.minute < 90) {
+            m.minute += 1;
+            // Occasional live goal simulation
+            if (Math.random() < 0.08) {
+              const scorerSide = Math.random() > 0.5 ? "home" : "away";
+              m[scorerSide].score += 1;
+              m.events.push({
+                min: `${m.minute}'`,
+                team: scorerSide,
+                player: scorerSide === "home" ? "Striker #9" : "Winger #11",
+                type: "goal"
+              });
+              state.flashedIds.add(m.id);
+              setTimeout(() => state.flashedIds.delete(m.id), 2000);
+            }
+          } else {
+            m.status = "FT";
+            m.minute = "FT";
+          }
+        }
+      });
+
+      renderMatches();
+      if (matchModal.classList.contains("open")) {
+        renderMatchModal();
+      }
+    }, 5000);
+
+    // Initialize App
+    renderLeagueMenu();
+    renderMatches();
+  </script>
+</body>
+</html>

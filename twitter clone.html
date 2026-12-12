@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse • X / Twitter UI Clone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ── DESIGN SYSTEM & VARIABLES ── */
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f7f9f9;
+      --bg-hover: rgba(15, 20, 25, 0.06);
+      --text-main: #0f1419;
+      --text-muted: #536471;
+      --border: #eff3f4;
+      --primary: #1d9bf0;
+      --primary-hover: #1a8cd8;
+      --primary-tint: rgba(29, 155, 240, 0.1);
+      --like: #f91880;
+      --like-tint: rgba(249, 24, 128, 0.1);
+      --repost: #00ba7c;
+      --repost-tint: rgba(0, 186, 124, 0.1);
+      --radius-full: 9999px;
+      --radius-lg: 16px;
+      --shadow-modal: 0 8px 28px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Dark Mode Support */
+    [data-theme="dark"] {
+      --bg: #000000;
+      --bg-secondary: #16181c;
+      --bg-hover: rgba(231, 233, 234, 0.1);
+      --text-main: #e7e9ea;
+      --text-muted: #71767b;
+      --border: #2f3336;
+      --shadow-modal: 0 8px 28px rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.4;
+      overflow-x: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ── 3-COLUMN LAYOUT SHELL ── */
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    /* ── LEFT NAVIGATION SIDEBAR (Tablet & Desktop ≥ 600px) ── */
+    .nav-sidebar {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: 8px 12px 16px;
+      width: 72px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-full);
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .brand-icon:hover {
+      background: var(--bg-hover);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 12px;
+      border-radius: var(--radius-full);
+      font-size: 1.25rem;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: background 0.15s;
+      width: fit-content;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+    }
+
+    .nav-link.active {
+      font-weight: 700;
+    }
+
+    .nav-link i {
+      width: 26px;
+      text-align: center;
+    }
+
+    .nav-label {
+      display: none;
+    }
+
+    .btn-post-sidebar {
+      margin-top: 12px;
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-full);
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(29, 155, 240, 0.3);
+      transition: background 0.15s;
+    }
+
+    .btn-post-sidebar:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-post-text {
+      display: none;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: var(--radius-full);
+      transition: background 0.15s;
+      width: fit-content;
+    }
+
+    .profile-pill:hover {
+      background: var(--bg-hover);
+    }
+
+    .profile-pill img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .profile-pill-info {
+      display: none;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    /* ── CENTER TIMELINE COLUMN ── */
+    .timeline-column {
+      flex: 1;
+      max-width: 600px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      min-width: 0;
+      padding-bottom: 70px;
+    }
+
+    /* Sticky Header & Feed Tabs */
+    .timeline-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] .timeline-header {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .mobile-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 4px;
+    }
+
+    .mobile-top-bar img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .feed-tabs {
+      display: flex;
+      height: 52px;
+    }
+
+    .feed-tab {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      position: relative;
+      transition: background 0.15s;
+    }
+
+    .feed-tab:hover {
+      background: var(--bg-hover);
+    }
+
+    .feed-tab.active {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .feed-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 56px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--primary);
+    }
+
+    /* Inline Post Composer */
+    .composer-box {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .composer-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .composer-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 1.2rem;
+      color: var(--text-main);
+      min-height: 54px;
+      padding-top: 6px;
+    }
+
+    .composer-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .composer-media-preview {
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    .composer-media-preview.open {
+      display: block;
+    }
+
+    .composer-media-preview input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toolbar-icons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      transition: background 0.15s;
+    }
+
+    .tool-btn:hover {
+      background: var(--primary-tint);
+    }
+
+    .composer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .char-counter {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .char-counter.warning {
+      color: #f59e0b;
+    }
+
+    .char-counter.danger {
+      color: var(--like);
+    }
+
+    .btn-tweet {
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-tweet:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-tweet:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── POST FEED ITEM ── */
+    .post-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .post-item:hover {
+      background: rgba(0, 0, 0, 0.015);
+    }
+
+    [data-theme="dark"] .post-item:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .post-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .post-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .author-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+    }
+
+    .author-name {
+      font-weight: 700;
+    }
+
+    .verified-badge {
+      color: var(--primary);
+      font-size: 0.85rem;
+    }
+
+    .author-handle,
+    .post-time {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .post-text {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      word-wrap: break-word;
+      white-space: pre-line;
+    }
+
+    .hashtag {
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .post-media {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .post-media img {
+      width: 100%;
+      max-height: 380px;
+      object-fit: cover;
+    }
+
+    /* Engagement Action Bar */
+    .engagement-bar {
+      display: flex;
+      justify-content: space-between;
+      max-width: 440px;
+      margin-top: 4px;
+    }
+
+    .eng-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      transition: color 0.15s;
+    }
+
+    .eng-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      transition: background 0.15s;
+    }
+
+    .eng-btn.reply:hover { color: var(--primary); }
+    .eng-btn.reply:hover .eng-icon { background: var(--primary-tint); }
+
+    .eng-btn.repost:hover,
+    .eng-btn.repost.active { color: var(--repost); }
+    .eng-btn.repost:hover .eng-icon { background: var(--repost-tint); }
+
+    .eng-btn.like:hover,
+    .eng-btn.like.active { color: var(--like); }
+    .eng-btn.like:hover .eng-icon { background: var(--like-tint); }
+
+    .eng-btn.bookmark:hover,
+    .eng-btn.bookmark.active { color: var(--primary); }
+    .eng-btn.bookmark:hover .eng-icon { background: var(--primary-tint); }
+
+    /* Inline Reply Drawer */
+    .reply-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .reply-box.open {
+      display: flex;
+    }
+
+    .reply-box input {
+      flex: 1;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 8px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    /* ── RIGHT SIDEBAR: SEARCH & TRENDS (Desktop ≥ 1000px) ── */
+    .right-sidebar {
+      display: none;
+      width: 350px;
+      padding: 8px 20px 24px 28px;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .search-pill {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      padding: 6px 0 12px;
+      z-index: 10;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-full);
+      padding: 11px 16px;
+      gap: 12px;
+      border: 1px solid transparent;
+    }
+
+    .search-input-wrap:focus-within {
+      background: var(--bg);
+      border-color: var(--primary);
+    }
+
+    .search-input-wrap input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .widget-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .widget-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .trend-item {
+      padding: 10px 0;
+      cursor: pointer;
+    }
+
+    .trend-item:not(:last-child) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trend-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .trend-topic {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 2px 0;
+    }
+
+    .follow-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .follow-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .follow-user img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .btn-follow {
+      background: var(--text-main);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 16px;
+      border-radius: var(--radius-full);
+      transition: opacity 0.15s;
+    }
+
+    .btn-follow.following {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    /* ── MOBILE BOTTOM NAV & FLOATING ACTION BUTTON (< 600px) ── */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 80;
+    }
+
+    .mobile-nav-btn {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      padding: 8px;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--text-main);
+    }
+
+    .mobile-fab {
+      position: fixed;
+      bottom: 70px;
+      right: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: 1.3rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(29, 155, 240, 0.45);
+      z-index: 80;
+    }
+
+    /* ── RESPONSIVE BREAKPOINTS ── */
+    @media (min-width: 600px) {
+      .nav-sidebar {
+        display: flex;
+      }
+
+      .mobile-bottom-nav,
+      .mobile-fab,
+      .mobile-top-bar {
+        display: none;
+      }
+
+      .timeline-column {
+        padding-bottom: 20px;
+      }
+    }
+
+    @media (min-width: 1000px) {
+      .right-sidebar {
+        display: block;
+      }
+    }
+
+    @media (min-width: 1220px) {
+      .nav-sidebar {
+        width: 260px;
+        align-items: flex-start;
+        padding-right: 20px;
+      }
+
+      .nav-top {
+        align-items: flex-start;
+      }
+
+      .nav-label {
+        display: inline;
+      }
+
+      .btn-post-sidebar {
+        width: 90%;
+        height: 50px;
+      }
+
+      .btn-post-icon {
+        display: none;
+      }
+
+      .btn-post-text {
+        display: inline;
+      }
+
+      .profile-pill {
+        width: 100%;
+      }
+
+      .profile-pill-info {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="nav-sidebar">
+      <div class="nav-top">
+        <a href="#" class="brand-icon" aria-label="Pulse Home">
+          <i class="fa-brands fa-x-twitter"></i>
+        </a>
+
+        <a href="#" class="nav-link active" id="homeNavBtn">
+          <i class="fa-solid fa-house"></i>
+          <span class="nav-label">Home</span>
+        </a>
+        <a href="#" class="nav-link" id="exploreNavBtn">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="nav-label">Explore</span>
+        </a>
+        <a href="#" class="nav-link">
+          <i class="fa-regular fa-bell"></i>
+          <span class="nav-label">Notifications</span>
+        </a>
+        <a href="#" class="nav-link">
+          <i class="fa-regular fa-envelope"></i>
+          <span class="nav-label">Messages</span>
+        </a>
+        <a href="#" class="nav-link" id="bookmarksNavBtn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span class="nav-label">Bookmarks</span>
+        </a>
+        <button class="nav-link" id="themeToggleBtn">
+          <i class="fa-regular fa-moon"></i>
+          <span class="nav-label">Display Theme</span>
+        </button>
+
+        <button class="btn-post-sidebar" onclick="focusComposer()">
+          <i class="fa-solid fa-feather-pointed btn-post-icon"></i>
+          <span class="btn-post-text">Post</span>
+        </button>
+      </div>
+
+      <button class="profile-pill">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Maya Lin">
+        <div class="profile-pill-info">
+          <div style="font-weight:700;">Maya Lin</div>
+          <div style="color:var(--text-muted); font-size:0.85rem;">@mayalin_ui</div>
+        </div>
+      </button>
+    </aside>
+
+    <!-- Center Timeline Feed -->
+    <main class="timeline-column">
+      <header class="timeline-header">
+        <!-- Mobile Header -->
+        <div class="mobile-top-bar">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Profile">
+          <i class="fa-brands fa-x-twitter" style="font-size:1.4rem;"></i>
+          <button id="mobileThemeBtn" aria-label="Toggle theme"><i class="fa-regular fa-moon"></i></button>
+        </div>
+
+        <!-- Feed Filter Tabs -->
+        <div class="feed-tabs">
+          <button class="feed-tab active" data-feed="for-you">For you</button>
+          <button class="feed-tab" data-feed="following">Following</button>
+          <button class="feed-tab" data-feed="bookmarks">Saved</button>
+        </div>
+      </header>
+
+      <!-- Post Composer -->
+      <section class="composer-box">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Maya" class="composer-avatar">
+        <div class="composer-main">
+          <textarea
+            id="composerInput"
+            class="composer-textarea"
+            placeholder="What is happening?!"
+            maxlength="280"
+          ></textarea>
+
+          <div class="composer-media-preview" id="mediaUrlBox">
+            <input type="url" id="mediaUrlInput" placeholder="Paste an image URL to attach...">
+          </div>
+
+          <div class="composer-toolbar">
+            <div class="toolbar-icons">
+              <button type="button" class="tool-btn" id="toggleMediaBtn" title="Add Image"><i class="fa-regular fa-image"></i></button>
+              <button type="button" class="tool-btn" title="Poll"><i class="fa-solid fa-square-poll-horizontal"></i></button>
+              <button type="button" class="tool-btn" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+              <button type="button" class="tool-btn" title="Location"><i class="fa-solid fa-location-dot"></i></button>
+            </div>
+
+            <div class="composer-right">
+              <span class="char-counter" id="charCounter">280</span>
+              <button type="button" class="btn-tweet" id="publishPostBtn" disabled>Post</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Timeline Posts (10 Posts) -->
+      <div id="timelineFeed"></div>
+    </main>
+
+    <!-- Right Discovery & Trends Sidebar -->
+    <aside class="right-sidebar">
+      <div class="search-pill">
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);"></i>
+          <input type="text" id="searchInput" placeholder="Search posts or #hashtags">
+        </div>
+      </div>
+
+      <!-- Trending Topics -->
+      <div class="widget-card">
+        <h2 class="widget-title">Trends for you</h2>
+        <div class="trend-item" onclick="filterByHashtag('#Frontend2026')">
+          <div class="trend-meta">Technology • Trending</div>
+          <div class="trend-topic">#Frontend2026</div>
+          <div class="trend-meta">24.8K posts</div>
+        </div>
+        <div class="trend-item" onclick="filterByHashtag('#DesignSystems')">
+          <div class="trend-meta">UI/UX Design • Trending</div>
+          <div class="trend-topic">#DesignSystems</div>
+          <div class="trend-meta">18.2K posts</div>
+        </div>
+        <div class="trend-item" onclick="filterByHashtag('#AbujaTech')">
+          <div class="trend-meta">Trending in Nigeria</div>
+          <div class="trend-topic">#AbujaTech</div>
+          <div class="trend-meta">9,410 posts</div>
+        </div>
+      </div>
+
+      <!-- Who to Follow -->
+      <div class="widget-card">
+        <h2 class="widget-title">Who to follow</h2>
+        <div id="followSuggestions"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Mobile Floating Post Button & Bottom Bar -->
+  <button class="mobile-fab" onclick="focusComposer()" aria-label="New post">
+    <i class="fa-solid fa-feather-pointed"></i>
+  </button>
+
+  <nav class="mobile-bottom-nav">
+    <button class="mobile-nav-btn active" onclick="resetTimeline()"><i class="fa-solid fa-house"></i></button>
+    <button class="mobile-nav-btn" onclick="focusComposer()"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="mobile-nav-btn"><i class="fa-regular fa-bell"></i></button>
+    <button class="mobile-nav-btn"><i class="fa-regular fa-envelope"></i></button>
+  </nav>
+
+  <script>
+    // ── INITIAL TIMELINE DATA (10 POSTS) ──
+    const currentUser = {
+      name: "Maya Lin",
+      handle: "@mayalin_ui",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80",
+      verified: true
+    };
+
+    let posts = [
+      {
+        id: 1,
+        name: "Daniel Okafor",
+        handle: "@daniel_builds",
+        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "1h",
+        following: true,
+        text: "Responsive CSS Grid + clean typography solves 90% of layout headaches before you even reach for a media query. Shipped a brand new design system today! #Frontend2026 #DesignSystems",
+        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80",
+        replies: 18,
+        reposts: 42,
+        likes: 315,
+        reposted: false,
+        liked: false,
+        bookmarked: false
+      },
+      {
+        id: 2,
+        name: "Sophia Chen",
+        handle: "@sophiadesigns",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "2h",
+        following: false,
+        text: "Unpopular UX opinion: Micro-interactions should feel instant (under 150ms). Anything slower starts feeling like lag instead of delight.",
+        image: null,
+        replies: 54,
+        reposts: 89,
+        likes: 740,
+        reposted: true,
+        liked: true,
+        bookmarked: true
+      },
+      {
+        id: 3,
+        name: "Abuja Tech Digest",
+        handle: "@abujatech",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80",
+        verified: false,
+        time: "3h",
+        following: true,
+        text: "Great turnout at tonight's frontend architecture meetup in Wuse! Amazing demos on progressive web apps and voice interfaces. #AbujaTech",
+        image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80",
+        replies: 9,
+        reposts: 21,
+        likes: 164,
+        reposted: false,
+        liked: false,
+        bookmarked: false
+      },
+      {
+        id: 4,
+        name: "Marcus Vance",
+        handle: "@mvance_dev",
+        avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "4h",
+        following: false,
+        text: "Just switched our entire dashboard over to native CSS variables + Tailwind utility classes. Bundle size dropped by 38% and dark mode took 10 minutes to wire up. #Frontend2026",
+        image: null,
+        replies: 27,
+        reposts: 63,
+        likes: 512,
+        reposted: false,
+        liked: false,
+        bookmarked: true
+      },
+      {
+        id: 5,
+        name: "Amara Nwosu",
+        handle: "@amara_ux",
+        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "5h",
+        following: true,
+        text: "Mobile-first isn't just shrinking desktop columns into a stack. It's rethinking thumb zones, bottom navigation bars, and readable hierarchy on 375px screens. #DesignSystems",
+        image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=80",
+        replies: 31,
+        reposts: 94,
+        likes: 820,
+        reposted: false,
+        liked: true,
+        bookmarked: false
+      },
+      {
+        id: 6,
+        name: "Liam Gallagher",
+        handle: "@liam_js",
+        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80",
+        verified: false,
+        time: "7h",
+        following: false,
+        text: "Hot take: Vanilla JavaScript in 2026 is so good that half the time you don't even need a heavy state library for interactive UI prototypes.",
+        image: null,
+        replies: 112,
+        reposts: 76,
+        likes: 645,
+        reposted: false,
+        liked: false,
+        bookmarked: false
+      },
+      {
+        id: 7,
+        name: "Elena Rostova",
+        handle: "@elena_studio",
+        avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "9h",
+        following: true,
+        text: "Morning coffee and color palette exploration for our upcoming luxury e-commerce redesign. Warm alabaster backgrounds paired with high-contrast ink never miss.",
+        image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+        replies: 14,
+        reposts: 29,
+        likes: 410,
+        reposted: false,
+        liked: false,
+        bookmarked: false
+      },
+      {
+        id: 8,
+        name: "Tunde Bakare",
+        handle: "@tundecodes",
+        avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=150&q=80",
+        verified: false,
+        time: "11h",
+        following: true,
+        text: "Finally got my Python voice assistant opening apps, running Google searches, and controlling browser tabs hands-free. Automation feels like magic! #AbujaTech",
+        image: null,
+        replies: 23,
+        reposts: 45,
+        likes: 388,
+        reposted: true,
+        liked: false,
+        bookmarked: false
+      },
+      {
+        id: 9,
+        name: "Chloe Sterling",
+        handle: "@chloesterling",
+        avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "14h",
+        following: false,
+        text: "Sunset walk after wrapping up a 6-hour sprint. Remember to step away from your desk and recharge your creative battery.",
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+        replies: 19,
+        reposts: 33,
+        likes: 590,
+        reposted: false,
+        liked: true,
+        bookmarked: false
+      },
+      {
+        id: 10,
+        name: "Dev Weekly",
+        handle: "@devweekly_hq",
+        avatar: "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?auto=format&fit=crop&w=150&q=80",
+        verified: true,
+        time: "18h",
+        following: true,
+        text: "5 CSS properties every frontend engineer should master this year:\n1. clamp() for fluid typography\n2. aspect-ratio for zero layout shift\n3. dvh for mobile viewports\n4. grid-template-columns: repeat(auto-fit, ...)\n5. backdrop-filter for frosted glass headers #Frontend2026",
+        image: null,
+        replies: 64,
+        reposts: 310,
+        likes: 1420,
+        reposted: false,
+        liked: false,
+        bookmarked: true
+      }
+    ];
+
+    const suggestedAccounts = [
+      {
+        name: "Marcus Vance",
+        handle: "@mvance_dev",
+        avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80",
+        following: false
+      },
+      {
+        name: "Amara Nwosu",
+        handle: "@amara_ux",
+        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80",
+        following: false
+      }
+    ];
+
+    let activeTab = "for-you";
+    let searchQuery = "";
+
+    // ── RENDER TIMELINE ──
+    const timelineFeed = document.getElementById("timelineFeed");
+
+    function formatPostText(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/(#\w+)/g, '<span class="hashtag" onclick="filterByHashtag(\'$1\')">$1</span>');
+    }
+
+    function renderPosts() {
+      let filtered = posts.filter(p => {
+        if (activeTab === "following" && !p.following) return false;
+        if (activeTab === "bookmarks" && !p.bookmarked) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          return p.text.toLowerCase().includes(q) ||
+                 p.name.toLowerCase().includes(q) ||
+                 p.handle.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        timelineFeed.innerHTML = `
+          <div style="padding: 48px 20px; text-align: center; color: var(--text-muted);">
+            <p style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">No posts found</p>
+            <p style="font-size: 0.9rem;">Try clearing your search filter or switching timeline tabs.</p>
+          </div>
+        `;
+        return;
+      }
+
+      timelineFeed.innerHTML = filtered.map(post => `
+        <article class="post-item">
+          <img src="${post.avatar}" alt="${post.name}" class="composer-avatar">
+          <div class="post-body">
+            <div class="post-meta-row">
+              <div class="author-line">
+                <span class="author-name">${post.name}</span>
+                ${post.verified ? '<i class="fa-solid fa-circle-check verified-badge"></i>' : ''}
+                <span class="author-handle">${post.handle}</span>
+                <span class="post-time">· ${post.time}</span>
+              </div>
+              <button style="color:var(--text-muted);"><i class="fa-solid fa-ellipsis"></i></button>
+            </div>
+
+            <div class="post-text">${formatPostText(post.text)}</div>
+
+            ${post.image ? `
+              <div class="post-media">
+                <img src="${post.image}" alt="Post media" loading="lazy">
+              </div>
+            ` : ''}
+
+            <div class="engagement-bar">
+              <button class="eng-btn reply" onclick="toggleReplyBox(${post.id})">
+                <span class="eng-icon"><i class="fa-regular fa-comment"></i></span>
+                <span>${post.replies}</span>
+              </button>
+
+              <button class="eng-btn repost ${post.reposted ? 'active' : ''}" onclick="toggleRepost(${post.id})">
+                <span class="eng-icon"><i class="fa-solid fa-retweet"></i></span>
+                <span>${post.reposts}</span>
+              </button>
+
+              <button class="eng-btn like ${post.liked ? 'active' : ''}" onclick="toggleLike(${post.id})">
+                <span class="eng-icon"><i class="${post.liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i></span>
+                <span>${post.likes}</span>
+              </button>
+
+              <button class="eng-btn bookmark ${post.bookmarked ? 'active' : ''}" onclick="toggleBookmark(${post.id})">
+                <span class="eng-icon"><i class="${post.bookmarked ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i></span>
+              </button>
+            </div>
+
+            <form class="reply-box" id="reply-${post.id}" onsubmit="submitReply(event, ${post.id})">
+              <input type="text" placeholder="Post your reply" required>
+              <button type="submit" class="btn-tweet" style="padding: 6px 14px; font-size: 0.84rem;">Reply</button>
+            </form>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ── INTERACTIONS ──
+    function toggleLike(id) {
+      const post = posts.find(p => p.id === id);
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderPosts();
+    }
+
+    function toggleRepost(id) {
+      const post = posts.find(p => p.id === id);
+      post.reposted = !post.reposted;
+      post.reposts += post.reposted ? 1 : -1;
+      renderPosts();
+    }
+
+    function toggleBookmark(id) {
+      const post = posts.find(p => p.id === id);
+      post.bookmarked = !post.bookmarked;
+      renderPosts();
+    }
+
+    function toggleReplyBox(id) {
+      const box = document.getElementById(`reply-${id}`);
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        box.querySelector("input").focus();
+      }
+    }
+
+    function submitReply(event, id) {
+      event.preventDefault();
+      const input = event.target.querySelector("input");
+      if (!input.value.trim()) return;
+      const post = posts.find(p => p.id === id);
+      post.replies += 1;
+      input.value = "";
+      renderPosts();
+    }
+
+    // ── COMPOSER LOGIC ──
+    const composerInput = document.getElementById("composerInput");
+    const charCounter = document.getElementById("charCounter");
+    const publishPostBtn = document.getElementById("publishPostBtn");
+    const mediaUrlBox = document.getElementById("mediaUrlBox");
+    const mediaUrlInput = document.getElementById("mediaUrlInput");
+
+    composerInput.addEventListener("input", () => {
+      const len = composerInput.value.length;
+      const remaining = 280 - len;
+      charCounter.textContent = remaining;
+      charCounter.className = "char-counter" + (remaining <= 20 ? " danger" : remaining <= 50 ? " warning" : "");
+      publishPostBtn.disabled = composerInput.value.trim().length === 0;
+    });
+
+    document.getElementById("toggleMediaBtn").addEventListener("click", () => {
+      mediaUrlBox.classList.toggle("open");
+      if (mediaUrlBox.classList.contains("open")) mediaUrlInput.focus();
+    });
+
+    publishPostBtn.addEventListener("click", () => {
+      const text = composerInput.value.trim();
+      const image = mediaUrlInput.value.trim();
+      if (!text) return;
+
+      posts.unshift({
+        id: Date.now(),
+        name: currentUser.name,
+        handle: currentUser.handle,
+        avatar: currentUser.avatar,
+        verified: currentUser.verified,
+        time: "1m",
+        following: true,
+        text,
+        image: image || null,
+        replies: 0,
+        reposts: 0,
+        likes: 0,
+        reposted: false,
+        liked: false,
+        bookmarked: false
+      });
+
+      composerInput.value = "";
+      mediaUrlInput.value = "";
+      mediaUrlBox.classList.remove("open");
+      charCounter.textContent = "280";
+      publishPostBtn.disabled = true;
+      renderPosts();
+    });
+
+    function focusComposer() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      composerInput.focus();
+    }
+
+    function resetTimeline() {
+      activeTab = "for-you";
+      searchQuery = "";
+      if (searchInput) searchInput.value = "";
+      document.querySelectorAll(".feed-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.feed === "for-you");
+      });
+      renderPosts();
+    }
+
+    // ── FEED TABS, SEARCH & FOLLOW WIDGET ──
+    document.querySelectorAll(".feed-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".feed-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeTab = tab.dataset.feed;
+        renderPosts();
+      });
+    });
+
+    document.getElementById("homeNavBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      resetTimeline();
+    });
+
+    document.getElementById("bookmarksNavBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      activeTab = "bookmarks";
+      document.querySelectorAll(".feed-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.feed === "bookmarks");
+      });
+      renderPosts();
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderPosts();
+    });
+
+    function filterByHashtag(tag) {
+      searchQuery = tag;
+      searchInput.value = tag;
+      renderPosts();
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById("followSuggestions");
+      container.innerHTML = suggestedAccounts.map((acc, idx) => `
+        <div class="follow-item">
+          <div class="follow-user">
+            <img src="${acc.avatar}" alt="${acc.name}">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${acc.name}</div>
+              <div style="color:var(--text-muted); font-size:0.84rem;">${acc.handle}</div>
+            </div>
+          </div>
+          <button class="btn-follow ${acc.following ? 'following' : ''}" onclick="toggleFollow(${idx})">
+            ${acc.following ? 'Following' : 'Follow'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleFollow(idx) {
+      suggestedAccounts[idx].following = !suggestedAccounts[idx].following;
+      renderSuggestions();
+    }
+
+    // ── LIGHT / DARK THEME TOGGLE ──
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    }
+
+    document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+    document.getElementById("mobileThemeBtn").addEventListener("click", toggleTheme);
+
+    // Initialize App
+    renderPosts();
+    renderSuggestions();
+  </script>
+</body>
+</html>
